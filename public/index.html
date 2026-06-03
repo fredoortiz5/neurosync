@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NeuroSync — Tutor Socrático de Élite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#080A0F;
+  --surface:#0D1017;
+  --surface2:#131720;
+  --surface3:#1A2030;
+  --border:#1E2840;
+  --border2:#253050;
+  --accent:#00E5FF;
+  --accent2:#7B61FF;
+  --accent3:#00FF9D;
+  --red:#FF4060;
+  --yellow:#FFD060;
+  --text:#E8EDF8;
+  --text2:#8A95B0;
+  --text3:#4A5570;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --radius:10px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);background:var(--black);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,229,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 90% 80%, rgba(123,97,255,0.05) 0%, transparent 50%);
+}
+
+/* GRID SCANLINES subtle */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.012) 2px, rgba(0,229,255,0.012) 4px);
+}
+
+/* HEADER */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:56px;
+  background:rgba(8,10,15,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.05em;
+}
+.logo-dot{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#000;font-weight:700;
+  box-shadow:0 0 16px rgba(0,229,255,0.4);
+}
+.logo-text{color:var(--text)}
+.logo-text span{color:var(--accent)}
+.header-right{display:flex;align-items:center;gap:12px}
+.status-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:20px;
+  border:1px solid var(--border2);
+  font-family:var(--mono);font-size:10px;color:var(--text2);
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
+.status-dot.active{background:var(--accent3);box-shadow:0 0 8px var(--accent3)}
+
+/* MAIN LAYOUT */
+.layout{
+  display:grid;
+  grid-template-columns:280px 1fr 260px;
+  grid-template-rows:100vh;
+  padding-top:56px;
+  position:relative;z-index:1;
+}
+
+/* SIDEBAR LEFT */
+.sidebar-left{
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  background:var(--surface);
+}
+.sidebar-section{padding:20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-label{
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;
+}
+
+/* SESSION CARD */
+.session-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;
+}
+.session-topic{
+  font-size:13px;font-weight:500;color:var(--text);
+  margin-bottom:8px;line-height:1.4;
+  font-style:italic;
+}
+.session-topic.empty{color:var(--text3);font-style:normal}
+.session-meta{display:flex;flex-direction:column;gap:6px}
+.meta-row{display:flex;justify-content:space-between;align-items:center}
+.meta-key{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.meta-val{font-family:var(--mono);font-size:10px;color:var(--accent)}
+
+/* PROGRESS BARS */
+.prog-wrap{margin-top:4px}
+.prog-label{display:flex;justify-content:space-between;margin-bottom:4px}
+.prog-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.prog-fill.green{background:linear-gradient(90deg,var(--accent3),var(--accent))}
+.prog-fill.purple{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+
+/* MODULOS LIST */
+.modulos-list{display:flex;flex-direction:column;gap:6px}
+.modulo-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:6px;
+  border:1px solid transparent;cursor:default;
+  transition:all .2s;font-size:12px;
+}
+.modulo-item.done{border-color:var(--border);background:var(--surface2)}
+.modulo-item.active{border-color:var(--accent);background:rgba(0,229,255,0.06)}
+.modulo-item.pending{color:var(--text3)}
+.modulo-icon{font-size:14px;flex-shrink:0}
+.modulo-name{flex:1;line-height:1.3}
+
+/* HISTORIAL */
+.history-list{
+  flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px;
+}
+.history-list::-webkit-scrollbar{width:3px}
+.history-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.history-session{
+  padding:10px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface2);cursor:pointer;transition:all .2s;
+}
+.history-session:hover{border-color:var(--border2);background:var(--surface3)}
+.hs-topic{font-size:12px;color:var(--text);margin-bottom:4px;font-weight:500}
+.hs-date{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.hs-score{font-family:var(--mono);font-size:10px;color:var(--accent3);margin-top:2px}
+.history-empty{font-size:12px;color:var(--text3);text-align:center;padding:20px 0;font-style:italic}
+
+/* MAIN CHAT */
+.chat-area{
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.chat-messages{
+  flex:1;overflow-y:auto;padding:24px 32px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* WELCOME SCREEN */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;gap:24px;text-align:center;padding:40px;
+}
+.welcome-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(0,229,255,0.15),rgba(123,97,255,0.15));
+  border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  box-shadow:0 0 40px rgba(0,229,255,0.1);
+}
+.welcome h1{
+  font-family:var(--mono);font-size:22px;font-weight:700;
+  color:var(--text);letter-spacing:-.01em;
+}
+.welcome h1 span{color:var(--accent)}
+.welcome p{font-size:14px;color:var(--text2);max-width:420px;line-height:1.7}
+.welcome-steps{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px}
+.welcome-step{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 14px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface2);
+  text-align:left;
+}
+.ws-num{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  min-width:20px;margin-top:1px;font-weight:700;
+}
+.ws-text{font-size:12px;color:var(--text2);line-height:1.5}
+.ws-text strong{color:var(--text)}
+
+/* MESSAGES */
+.msg{display:flex;flex-direction:column;gap:4px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-items:flex-end}
+.msg.ai{align-items:flex-start}
+.msg-bubble{
+  max-width:78%;padding:14px 16px;border-radius:12px;
+  font-size:14px;line-height:1.7;
+}
+.msg.user .msg-bubble{
+  background:linear-gradient(135deg,rgba(0,229,255,0.12),rgba(123,97,255,0.12));
+  border:1px solid rgba(0,229,255,0.2);
+  color:var(--text);border-bottom-right-radius:3px;
+}
+.msg.ai .msg-bubble{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);border-bottom-left-radius:3px;
+}
+.msg.system .msg-bubble{
+  background:transparent;border:1px dashed var(--border2);
+  color:var(--text3);font-family:var(--mono);font-size:11px;
+  text-align:center;border-radius:6px;max-width:100%;
+}
+.msg-time{font-family:var(--mono);font-size:10px;color:var(--text3);padding:0 4px}
+
+/* MÓDULO BADGE en mensajes */
+.modulo-badge{
+  display:inline-block;padding:2px 8px;border-radius:4px;
+  background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);
+  font-family:var(--mono);font-size:10px;color:var(--accent);
+  margin-bottom:8px;letter-spacing:.04em;
+}
+
+/* TYPING */
+.typing-bubble{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;border-bottom-left-radius:3px;
+  padding:14px 18px;display:flex;align-items:center;gap:5px;
+}
+.t-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--accent);
+  animation:pulse .9s infinite;opacity:.5;
+}
+.t-dot:nth-child(2){animation-delay:.2s}
+.t-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{transform:scale(1);opacity:.5}40%{transform:scale(1.3);opacity:1}}
+
+/* INPUT AREA */
+.input-area{
+  padding:16px 24px 20px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+.input-box{
+  flex:1;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 16px;
+  font-size:14px;font-family:var(--sans);color:var(--text);
+  outline:none;resize:none;min-height:46px;max-height:140px;
+  line-height:1.5;transition:border-color .2s;
+}
+.input-box:focus{border-color:rgba(0,229,255,0.4)}
+.input-box::placeholder{color:var(--text3)}
+.send-btn{
+  width:46px;height:46px;border-radius:10px;border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:all .2s;flex-shrink:0;
+  box-shadow:0 0 20px rgba(0,229,255,0.2);
+}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(0,229,255,0.35)}
+.send-btn:active{transform:translateY(0)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.input-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.action-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:6px;border:1px solid var(--border2);
+  background:transparent;color:var(--text2);cursor:pointer;
+  font-size:11px;font-family:var(--mono);letter-spacing:.04em;
+  transition:all .2s;text-transform:uppercase;
+}
+.action-btn:hover{border-color:var(--border2);background:var(--surface3);color:var(--text)}
+.action-btn.danger{color:var(--red);border-color:rgba(255,64,96,0.3)}
+.action-btn.danger:hover{background:rgba(255,64,96,0.08)}
+.action-btn.success{color:var(--accent3);border-color:rgba(0,255,157,0.3)}
+.action-btn.success:hover{background:rgba(0,255,157,0.06)}
+
+/* SIDEBAR RIGHT */
+.sidebar-right{
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;background:var(--surface);
+}
+.sr-section{padding:16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;
+}
+.metric-num{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1}
+.metric-num.green{color:var(--accent3)}
+.metric-num.blue{color:var(--accent)}
+.metric-num.purple{color:var(--accent2)}
+.metric-num.yellow{color:var(--yellow)}
+.metric-label{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* EBBINGHAUS CURVE */
+.curve-wrap{padding:16px;border-bottom:1px solid var(--border)}
+.curve-svg{width:100%;height:80px}
+.curve-label{font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;margin-top:6px}
+
+/* CONCEPTOS */
+.conceptos-scroll{flex:1;overflow-y:auto;padding:12px 16px}
+.conceptos-scroll::-webkit-scrollbar{width:3px}
+.conceptos-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.concepto-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+  font-size:12px;line-height:1.4;
+}
+.concepto-item:last-child{border-bottom:none}
+.concepto-dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.concepto-dot.dom{background:var(--accent3)}
+.concepto-dot.rep{background:var(--yellow)}
+.concepto-text{color:var(--text2)}
+.concepto-empty{font-size:11px;color:var(--text3);font-style:italic;text-align:center;padding:16px 0}
+
+/* REPORTE MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(8,10,15,0.92);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:16px;width:100%;max-width:680px;max-height:88vh;
+  overflow-y:auto;
+}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border2)}
+.modal-header{
+  padding:24px 28px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:sticky;top:0;background:var(--surface);z-index:1;
+}
+.modal-title{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent)}
+.modal-subtitle{font-size:12px;color:var(--text2);margin-top:4px}
+.modal-close{
+  background:none;border:none;color:var(--text2);cursor:pointer;
+  font-size:20px;padding:0;line-height:1;transition:color .2s;
+}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:24px 28px;display:flex;flex-direction:column;gap:24px}
+
+/* REPORTE SECTIONS */
+.rep-section{}
+.rep-section-title{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.rep-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.score-big{
+  display:flex;align-items:center;gap:16px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:16px 20px;
+}
+.score-circle{
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:18px;font-weight:700;
+  flex-shrink:0;
+}
+.score-circle.high{background:rgba(0,255,157,0.12);border:2px solid var(--accent3);color:var(--accent3)}
+.score-circle.mid{background:rgba(255,208,96,0.12);border:2px solid var(--yellow);color:var(--yellow)}
+.score-circle.low{background:rgba(255,64,96,0.12);border:2px solid var(--red);color:var(--red)}
+.score-details{flex:1}
+.score-label-big{font-size:13px;color:var(--text);font-weight:500;margin-bottom:4px}
+.score-sub{font-size:12px;color:var(--text2)}
+
+.resumen-box{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;font-size:13px;line-height:1.75;color:var(--text2);
+  white-space:pre-wrap;
+}
+
+.conceptos-grid{display:flex;flex-direction:column;gap:8px}
+.concepto-rep-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border-radius:8px;font-size:12px;
+}
+.concepto-rep-item.dom{background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.15)}
+.concepto-rep-item.pri{background:rgba(255,208,96,0.06);border:1px solid rgba(255,208,96,0.2)}
+.cr-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.cr-text{color:var(--text)}
+.cr-badge{
+  margin-left:auto;font-family:var(--mono);font-size:9px;
+  padding:2px 7px;border-radius:4px;flex-shrink:0;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.cr-badge.dom{background:rgba(0,255,157,0.15);color:var(--accent3)}
+.cr-badge.pri{background:rgba(255,208,96,0.15);color:var(--yellow)}
+
+.calendar-grid{display:flex;flex-direction:column;gap:8px}
+.cal-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border);
+}
+.cal-date{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:90px;font-weight:700}
+.cal-label{font-size:12px;color:var(--text2)}
+.cal-tag{
+  margin-left:auto;font-family:var(--mono);font-size:9px;
+  padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;
+}
+
+.flashcards-grid{display:flex;flex-direction:column;gap:10px}
+.flashcard{
+  border:1px solid var(--border2);border-radius:10px;overflow:hidden;
+}
+.fc-q{
+  padding:12px 14px;background:var(--surface2);
+  font-size:12px;font-weight:500;color:var(--text);
+  border-bottom:1px solid var(--border);
+  display:flex;gap:8px;align-items:flex-start;
+}
+.fc-q-num{font-family:var(--mono);font-size:10px;color:var(--accent2);min-width:18px;margin-top:2px}
+.fc-a{
+  padding:12px 14px;background:var(--surface3);
+  font-size:12px;color:var(--text2);line-height:1.6;
+  display:flex;gap:8px;align-items:flex-start;
+}
+.fc-a-icon{font-size:12px;min-width:18px;margin-top:2px}
+
+.modal-footer{
+  padding:16px 28px 24px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+.btn-primary{
+  padding:10px 20px;border-radius:8px;border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:var(--sans);transition:all .2s;
+}
+.btn-primary:hover{opacity:.85;transform:translateY(-1px)}
+.btn-secondary{
+  padding:10px 20px;border-radius:8px;
+  border:1px solid var(--border2);background:transparent;
+  color:var(--text2);font-size:13px;cursor:pointer;
+  font-family:var(--sans);transition:all .2s;
+}
+.btn-secondary:hover{background:var(--surface3);color:var(--text)}
+
+/* MOBILE */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;grid-template-rows:auto}
+  .sidebar-left,.sidebar-right{display:none}
+  .chat-area{height:calc(100vh - 56px)}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-dot">NS</div>
+    <div class="logo-text">Neuro<span>Sync</span></div>
+  </div>
+  <div class="header-right">
+    <div class="status-pill">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Inactivo</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR IZQUIERDO -->
+  <aside class="sidebar-left">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sesión actual</div>
+      <div class="session-card">
+        <div class="session-topic empty" id="sidebarTopic">Sin tema activo</div>
+        <div class="session-meta" id="sidebarMeta" style="display:none">
+          <div class="meta-row"><span class="meta-key">Modo</span><span class="meta-val" id="metaModo">—</span></div>
+          <div class="meta-row"><span class="meta-key">Nivel</span><span class="meta-val" id="metaNivel">—</span></div>
+          <div class="meta-row"><span class="meta-key">Turno</span><span class="meta-val" id="metaTurno">0</span></div>
+          <div class="prog-wrap">
+            <div class="prog-label">
+              <span class="meta-key">Aciertos</span>
+              <span class="meta-val" id="progPct">0%</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill green" id="progBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="modulos-section" style="display:none">
+      <div class="sidebar-label">Módulos de sesión</div>
+      <div class="modulos-list" id="modulosList"></div>
+    </div>
+
+    <div style="padding:16px 16px 8px;flex-shrink:0">
+      <div class="sidebar-label">Historial de sesiones</div>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">Las sesiones completadas<br>aparecerán aquí</div>
+    </div>
+  </aside>
+
+  <!-- CHAT PRINCIPAL -->
+  <main class="chat-area">
+    <div class="chat-messages" id="chatMessages">
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">⚡</div>
+        <h1>Neuro<span>Sync</span></h1>
+        <p>Tutor socrático de élite. Aprende deduciendo, no memorizando. Cada sesión genera un reporte técnico de retención basado en la Curva de Ebbinghaus.</p>
+        <div class="welcome-steps">
+          <div class="welcome-step">
+            <div class="ws-num">01</div>
+            <div class="ws-text"><strong>Escribe tu tema o pega tu material</strong> — un texto, un concepto, una lista de temas de examen.</div>
+          </div>
+          <div class="welcome-step">
+            <div class="ws-num">02</div>
+            <div class="ws-text"><strong>NeuroSync te interroga</strong> — deduce el conocimiento con preguntas socráticas, nunca te da la respuesta directa.</div>
+          </div>
+          <div class="welcome-step">
+            <div class="ws-num">03</div>
+            <div class="ws-text"><strong>Finaliza la sesión</strong> — genera un reporte PDF con métricas, resumen, flashcards y calendario de repaso espaciado.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea class="input-box" id="inputBox" placeholder="Escribe tu tema, material o respuesta..." rows="1"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Enviar">➤</button>
+      </div>
+      <div class="input-actions">
+        <button class="action-btn success" onclick="sendFinalizar()" title="Finalizar sesión y generar reporte">⬡ Finalizar sesión</button>
+        <button class="action-btn" onclick="sendNuevoTema()" title="Cambiar de tema">↺ Nuevo tema</button>
+        <button class="action-btn danger" onclick="resetSession()" title="Borrar sesión actual">✕ Limpiar</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SIDEBAR DERECHO -->
+  <aside class="sidebar-right">
+    <div class="sr-section">
+      <div class="sidebar-label">Métricas de sesión</div>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-num green" id="mAciertos">0</div>
+          <div class="metric-label">Aciertos</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num yellow" id="mAyuda">0</div>
+          <div class="metric-label">Con ayuda</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num blue" id="mModulos">0</div>
+          <div class="metric-label">Módulos</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num purple" id="mTurnos">0</div>
+          <div class="metric-label">Turnos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="curve-wrap">
+      <div class="sidebar-label">Curva del Olvido</div>
+      <svg class="curve-svg" viewBox="0 0 220 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00E5FF" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 8 Q40 8 60 28 Q90 52 120 58 Q160 62 220 64" stroke="#00E5FF" stroke-width="1.5" opacity=".4"/>
+        <path d="M0 8 Q40 8 60 28 Q90 52 120 58 Q160 62 220 64 L220 70 L0 70Z" fill="url(#cg)" opacity=".5"/>
+        <circle cx="0" cy="8" r="3" fill="#00E5FF"/>
+        <circle cx="60" cy="28" r="2.5" fill="#FFD060"/>
+        <circle cx="120" cy="58" r="2.5" fill="#FF4060"/>
+        <text x="2" y="20" font-family="Space Mono" font-size="7" fill="#8A95B0">Ahora</text>
+        <text x="50" y="42" font-family="Space Mono" font-size="7" fill="#8A95B0">24h</text>
+        <text x="108" y="66" font-family="Space Mono" font-size="7" fill="#8A95B0">7d</text>
+        <text x="175" y="62" font-family="Space Mono" font-size="7" fill="#8A95B0">1 mes</text>
+      </svg>
+      <div class="curve-label">Repaso espaciado contrarresta el olvido</div>
+    </div>
+
+    <div class="sr-section" style="flex-shrink:0">
+      <div class="sidebar-label">Mapa de conceptos</div>
+    </div>
+    <div class="conceptos-scroll" id="conceptosScroll">
+      <div class="concepto-empty" id="conceptosEmpty">Los conceptos aparecerán conforme avanza la sesión</div>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL REPORTE -->
+<div class="modal-overlay" id="reporteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="reporteTitulo">INFORME DE RETENCIÓN</div>
+        <div class="modal-subtitle" id="reporteSubtitulo">Generando...</div>
+      </div>
+      <button class="modal-close" onclick="closeReporte()">✕</button>
+    </div>
+    <div class="modal-body" id="reporteBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeReporte()">Cerrar</button>
+      <button class="btn-primary" onclick="exportarHTML()">⬇ Exportar reporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════ STATE ═══════════════════ */
+let history = [];          // Historial de mensajes {role, content}
+let sessionActive = false;
+let sessionTopic = '';
+let sessionModo = '';
+let sessionNivel = '';
+let turnos = 0;
+let aciertos = 0;
+let conAyuda = 0;
+let modulosDetectados = [];
+let conceptosDom = [];
+let conceptosPri = [];
+let sessionHistory = JSON.parse(localStorage.getItem('ns_history') || '[]');
+let currentReporte = null;
+
+/* ═══════════════════ INIT ═══════════════════ */
+renderSessionHistory();
+
+/* ═══════════════════ UI HELPERS ═══════════════════ */
+function setStatus(active) {
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  dot.className = 'status-dot' + (active ? ' active' : '');
+  txt.textContent = active ? 'Sesión activa' : 'Inactivo';
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function scrollChat() {
+  const c = document.getElementById('chatMessages');
+  c.scrollTop = c.scrollHeight;
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ═══════════════════ MESSAGES ═══════════════════ */
+function addMsg(role, text) {
+  const welcome = document.getElementById('welcomeScreen');
+  if (welcome) welcome.remove();
+
+  const chat = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+
+  let bubble = '';
+  if (role === 'ai') {
+    // Detectar módulos en el texto
+    const modMatch = text.match(/▸\s*MÓDULO\s*\d+[:\-\s]+([^\n\.]+)/i);
+    if (modMatch) {
+      const modName = modMatch[0].replace('▸','').trim();
+      if (!modulosDetectados.includes(modName)) {
+        modulosDetectados.push(modName);
+        updateModulos();
+      }
+      bubble += `<div class="modulo-badge">▸ ${modName}</div>`;
+    }
+    bubble += formatText(text);
+  } else if (role === 'user') {
+    bubble = escapeHtml(text);
+  } else {
+    bubble = text;
+  }
+
+  div.innerHTML = `<div class="msg-bubble">${bubble}</div><div class="msg-time">${getTime()}</div>`;
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function formatText(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code style="font-family:var(--mono);font-size:12px;background:var(--surface3);padding:1px 5px;border-radius:3px">$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function addTyping() {
+  const chat = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typing';
+  div.innerHTML = '<div class="typing-bubble"><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div></div>';
+  chat.appendChild(div);
+  scrollChat();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+/* ═══════════════════ SIDEBAR UPDATES ═══════════════════ */
+function updateSidebar() {
+  if (sessionTopic) {
+    document.getElementById('sidebarTopic').textContent = sessionTopic;
+    document.getElementById('sidebarTopic').classList.remove('empty');
+    document.getElementById('sidebarMeta').style.display = 'flex';
+    document.getElementById('sidebarMeta').style.flexDirection = 'column';
+    document.getElementById('sidebarMeta').style.gap = '6px';
+    document.getElementById('metaModo').textContent = sessionModo || '—';
+    document.getElementById('metaNivel').textContent = sessionNivel || '—';
+    document.getElementById('metaTurno').textContent = turnos;
+    const total = aciertos + conAyuda;
+    const pct = total > 0 ? Math.round((aciertos / total) * 100) : 0;
+    document.getElementById('progPct').textContent = pct + '%';
+    document.getElementById('progBar').style.width = pct + '%';
+  }
+  document.getElementById('mAciertos').textContent = aciertos;
+  document.getElementById('mAyuda').textContent = conAyuda;
+  document.getElementById('mModulos').textContent = modulosDetectados.length;
+  document.getElementById('mTurnos').textContent = turnos;
+}
+
+function updateModulos() {
+  const sec = document.getElementById('modulos-section');
+  const list = document.getElementById('modulosList');
+  sec.style.display = 'block';
+  list.innerHTML = modulosDetectados.map((m, i) => `
+    <div class="modulo-item ${i === modulosDetectados.length - 1 ? 'active' : 'done'}">
+      <span class="modulo-icon">${i === modulosDetectados.length - 1 ? '▸' : '✓'}</span>
+      <span class="modulo-name">${m}</span>
+    </div>
+  `).join('');
+}
+
+function addConcepto(nombre, tipo) {
+  const empty = document.getElementById('conceptosEmpty');
+  if (empty) empty.style.display = 'none';
+  const scroll = document.getElementById('conceptosScroll');
+  const div = document.createElement('div');
+  div.className = 'concepto-item';
+  div.innerHTML = `<div class="concepto-dot ${tipo}"></div><div class="concepto-text">${nombre}</div>`;
+  scroll.appendChild(div);
+  if (tipo === 'dom') conceptosDom.push(nombre);
+  else conceptosPri.push(nombre);
+}
+
+/* ═══════════════════ API CALL ═══════════════════ */
+async function callAPI(messages) {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages })
+  });
+  const data = await res.json();
+  return data.text || '';
+}
+
+/* ═══════════════════ SEND MESSAGE ═══════════════════ */
+async function sendMessage() {
+  const input = document.getElementById('inputBox');
+  const text = input.value.trim();
+  if (!text || document.getElementById('sendBtn').disabled) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  turnos++;
+
+  // Detectar pistas de acierto/ayuda en respuestas del usuario
+  const lower = text.toLowerCase();
+  if (lower.includes('no sé') || lower.includes('no se') || lower.includes('ayuda') || lower.includes('pista')) {
+    conAyuda++;
+  }
+
+  document.getElementById('sendBtn').disabled = true;
+  addTyping();
+  setStatus(true);
+
+  try {
+    const reply = await callAPI(history);
+    removeTyping();
+
+    // ¿Es un reporte JSON?
+    const trimmed = reply.trim();
+    if (trimmed.startsWith('{') && trimmed.includes('"tipo":"reporte"')) {
+      try {
+        const rep = JSON.parse(trimmed);
+        if (rep.tipo === 'reporte') {
+          // Detectar aciertos desde el reporte
+          if (rep.aciertos) aciertos = rep.aciertos;
+          if (rep.total_preguntas) { const t = rep.total_preguntas; conAyuda = Math.max(0, t - aciertos); }
+          if (rep.conceptos_dominados) conceptosDom = rep.conceptos_dominados;
+          if (rep.conceptos_prioritarios) conceptosPri = rep.conceptos_prioritarios;
+          addMsg('system', '⬡ Reporte generado — Abriendo informe de retención...');
+          history.push({ role: 'assistant', content: reply });
+          updateSidebar();
+          setTimeout(() => mostrarReporte(rep), 600);
+          saveSessionToHistory(rep);
+          return;
+        }
+      } catch(e) {}
+    }
+
+    addMsg('ai', reply);
+    history.push({ role: 'assistant', content: reply });
+
+    // Inferir si fue acierto o necesitó ayuda
+    const replyLower = reply.toLowerCase();
+    if (replyLower.includes('exacto') || replyLower.includes('correcto') || replyLower.includes('muy bien') || replyLower.includes('perfecto')) {
+      aciertos++;
+      if (!sessionTopic && history.length <= 4) {
+        // Intentar extraer el tema de los primeros mensajes
+        const firstUser = history.find(m => m.role === 'user');
+        if (firstUser) sessionTopic = firstUser.content.substring(0, 60) + (firstUser.content.length > 60 ? '...' : '');
+      }
+    } else if (replyLower.includes('¿qué') || replyLower.includes('¿cómo') || replyLower.includes('¿por qué') || replyLower.includes('piensa')) {
+      // Es una pregunta socrática, no cuenta como ayuda todavía
+    }
+
+    // Extraer modo/nivel de las primeras respuestas
+    if (!sessionModo && reply.includes('Teóric')) sessionModo = 'Teórico';
+    if (!sessionModo && reply.includes('Práctic')) sessionModo = 'Práctico';
+    if (!sessionNivel && reply.includes('Básico')) sessionNivel = 'Básico';
+    if (!sessionNivel && reply.includes('Intermedio')) sessionNivel = 'Intermedio';
+    if (!sessionNivel && reply.includes('Avanzado')) sessionNivel = 'Avanzado';
+
+    sessionActive = true;
+    updateSidebar();
+
+  } catch(e) {
+    removeTyping();
+    addMsg('system', 'Error de conexión. Verifica tu API Key e intenta de nuevo.');
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+}
+
+/* ═══════════════════ ACCIONES RÁPIDAS ═══════════════════ */
+function sendFinalizar() {
+  document.getElementById('inputBox').value = 'FINALIZAR SESIÓN';
+  sendMessage();
+}
+
+function sendNuevoTema() {
+  document.getElementById('inputBox').value = 'Quiero estudiar un nuevo tema.';
+  sendMessage();
+}
+
+function resetSession() {
+  if (!confirm('¿Seguro que quieres limpiar la sesión actual?')) return;
+  history = [];
+  sessionActive = false;
+  sessionTopic = '';
+  sessionModo = '';
+  sessionNivel = '';
+  turnos = 0; aciertos = 0; conAyuda = 0;
+  modulosDetectados = [];
+  conceptosDom = [];
+  conceptosPri = [];
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-icon">⚡</div>
+      <h1>Neuro<span>Sync</span></h1>
+      <p>Tutor socrático de élite. Aprende deduciendo, no memorizando.</p>
+      <div class="welcome-steps">
+        <div class="welcome-step"><div class="ws-num">01</div><div class="ws-text"><strong>Escribe tu tema o pega tu material</strong></div></div>
+        <div class="welcome-step"><div class="ws-num">02</div><div class="ws-text"><strong>NeuroSync te interroga</strong> con el método socrático</div></div>
+        <div class="welcome-step"><div class="ws-num">03</div><div class="ws-text"><strong>Finaliza</strong> para generar tu reporte de retención</div></div>
+      </div>
+    </div>`;
+  document.getElementById('sidebarTopic').textContent = 'Sin tema activo';
+  document.getElementById('sidebarTopic').classList.add('empty');
+  document.getElementById('sidebarMeta').style.display = 'none';
+  document.getElementById('modulos-section').style.display = 'none';
+  document.getElementById('conceptosScroll').innerHTML = '<div class="concepto-empty" id="conceptosEmpty">Los conceptos aparecerán conforme avanza la sesión</div>';
+  updateSidebar();
+  setStatus(false);
+}
+
+/* ═══════════════════ HISTORIAL LOCAL ═══════════════════ */
+function saveSessionToHistory(rep) {
+  const entry = {
+    id: Date.now(),
+    tema: rep.tema || sessionTopic || 'Sesión sin título',
+    fecha: new Date().toLocaleDateString('es', {day:'2-digit', month:'short', year:'numeric'}),
+    score: rep.total_preguntas > 0 ? Math.round((rep.aciertos / rep.total_preguntas) * 100) : 0,
+    reporte: rep
+  };
+  sessionHistory.unshift(entry);
+  if (sessionHistory.length > 20) sessionHistory = sessionHistory.slice(0, 20);
+  localStorage.setItem('ns_history', JSON.stringify(sessionHistory));
+  renderSessionHistory();
+}
+
+function renderSessionHistory() {
+  const list = document.getElementById('historyList');
+  if (!sessionHistory.length) {
+    list.innerHTML = '<div class="history-empty">Las sesiones completadas<br>aparecerán aquí</div>';
+    return;
+  }
+  list.innerHTML = sessionHistory.map(s => `
+    <div class="history-session" onclick="verReporteHistorial(${s.id})">
+      <div class="hs-topic">${s.tema.substring(0,50)}${s.tema.length>50?'...':''}</div>
+      <div class="hs-date">${s.fecha}</div>
+      <div class="hs-score">Aciertos: ${s.score}%</div>
+    </div>
+  `).join('');
+}
+
+function verReporteHistorial(id) {
+  const entry = sessionHistory.find(s => s.id === id);
+  if (entry && entry.reporte) mostrarReporte(entry.reporte);
+}
+
+/* ═══════════════════ REPORTE MODAL ═══════════════════ */
+function mostrarReporte(rep) {
+  currentReporte = rep;
+  const pct = rep.total_preguntas > 0 ? Math.round((rep.aciertos / rep.total_preguntas) * 100) : 0;
+  const scoreClass = pct >= 70 ? 'high' : pct >= 40 ? 'mid' : 'low';
+
+  document.getElementById('reporteTitulo').textContent = 'INFORME DE RETENCIÓN';
+  document.getElementById('reporteSubtitulo').textContent = rep.tema || sessionTopic || 'Sesión de aprendizaje';
+
+  // Fechas de repaso
+  const now = new Date();
+  const d1 = new Date(now); d1.setDate(d1.getDate()+1);
+  const d7 = new Date(now); d7.setDate(d7.getDate()+7);
+  const d30 = new Date(now); d30.setDate(d30.getDate()+30);
+  const fmt = d => d.toLocaleDateString('es', {weekday:'short', day:'2-digit', month:'short'});
+
+  const domList = (rep.conceptos_dominados || conceptosDom || []);
+  const priList = (rep.conceptos_prioritarios || conceptosPri || []);
+
+  document.getElementById('reporteBody').innerHTML = `
+
+    <div class="rep-section">
+      <div class="rep-section-title">Métricas de desempeño</div>
+      <div class="score-big">
+        <div class="score-circle ${scoreClass}">${pct}%</div>
+        <div class="score-details">
+          <div class="score-label-big">Deducción socrática exitosa</div>
+          <div class="score-sub">${rep.aciertos || 0} aciertos directos · ${(rep.total_preguntas || 0) - (rep.aciertos || 0)} con guía adicional · ${rep.total_preguntas || 0} total</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-section">
+      <div class="rep-section-title">Resumen de contenido</div>
+      <div class="resumen-box">${rep.resumen || 'Sin resumen generado.'}</div>
+    </div>
+
+    ${domList.length || priList.length ? `
+    <div class="rep-section">
+      <div class="rep-section-title">Mapa de calor — Curva del Olvido</div>
+      <div class="conceptos-grid">
+        ${domList.map(c => `<div class="concepto-rep-item dom"><span class="cr-icon">✓</span><span class="cr-text">${c}</span><span class="cr-badge dom">Dominado</span></div>`).join('')}
+        ${priList.map(c => `<div class="concepto-rep-item pri"><span class="cr-icon">⚑</span><span class="cr-text">${c}</span><span class="cr-badge pri">Prioridad alta</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="rep-section">
+      <div class="rep-section-title">Calendario de repetición espaciada</div>
+      <div class="calendar-grid">
+        <div class="cal-item">
+          <div class="cal-date">${fmt(d1)}</div>
+          <div class="cal-label">Primera revisión — refuerzo inmediato</div>
+          <div class="cal-tag" style="background:rgba(0,229,255,0.12);color:var(--accent);font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:4px;margin-left:auto">24h</div>
+        </div>
+        <div class="cal-item">
+          <div class="cal-date">${fmt(d7)}</div>
+          <div class="cal-label">Segunda revisión — consolidación media</div>
+          <div class="cal-tag" style="background:rgba(255,208,96,0.12);color:var(--yellow);font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:4px;margin-left:auto">7d</div>
+        </div>
+        <div class="cal-item">
+          <div class="cal-date">${fmt(d30)}</div>
+          <div class="cal-label">Tercera revisión — memoria a largo plazo</div>
+          <div class="cal-tag" style="background:rgba(123,97,255,0.12);color:var(--accent2);font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:4px;margin-left:auto">1 mes</div>
+        </div>
+      </div>
+    </div>
+
+    ${rep.flashcards && rep.flashcards.length ? `
+    <div class="rep-section">
+      <div class="rep-section-title">Flashcards de refuerzo</div>
+      <div class="flashcards-grid">
+        ${rep.flashcards.map((f, i) => `
+          <div class="flashcard">
+            <div class="fc-q"><div class="fc-q-num">Q${i+1}</div><div>${f.pregunta}</div></div>
+            <div class="fc-a"><div class="fc-a-icon">▸</div><div>${f.respuesta}</div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('reporteModal').classList.add('show');
+}
+
+function closeReporte() {
+  document.getElementById('reporteModal').classList.remove('show');
+}
+
+/* ═══════════════════ EXPORTAR HTML ═══════════════════ */
+function exportarHTML() {
+  if (!currentReporte) return;
+  const rep = currentReporte;
+  const pct = rep.total_preguntas > 0 ? Math.round((rep.aciertos / rep.total_preguntas) * 100) : 0;
+  const now = new Date();
+  const d1 = new Date(now); d1.setDate(d1.getDate()+1);
+  const d7 = new Date(now); d7.setDate(d7.getDate()+7);
+  const d30 = new Date(now); d30.setDate(d30.getDate()+30);
+  const fmt = d => d.toLocaleDateString('es', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+  const scoreClass = pct >= 70 ? '#00FF9D' : pct >= 40 ? '#FFD060' : '#FF4060';
+
+  const domList = rep.conceptos_dominados || [];
+  const priList = rep.conceptos_prioritarios || [];
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>NeuroSync — ${rep.tema || 'Reporte'}</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#080A0F;--surface:#0D1017;--surface2:#131720;--border:#1E2840;--accent:#00E5FF;--accent2:#7B61FF;--accent3:#00FF9D;--yellow:#FFD060;--text:#E8EDF8;--text2:#8A95B0;--text3:#4A5570}
+body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text);padding:40px 20px;
+  background-image:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(0,229,255,0.05) 0%,transparent 60%)}
+.container{max-width:720px;margin:0 auto}
+.header{text-align:center;padding:48px 0 40px;border-bottom:1px solid var(--border);margin-bottom:40px}
+.ns-logo{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.report-title{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:8px}
+.report-topic{font-size:16px;color:var(--text2);margin-bottom:16px}
+.report-date{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3)}
+.section{margin-bottom:40px}
+.section-title{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.score-box{display:flex;align-items:center;gap:20px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px 24px}
+.score-circle{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:20px;font-weight:700;border:2px solid ${scoreClass};color:${scoreClass};background:${scoreClass}18;flex-shrink:0}
+.score-label{font-size:15px;font-weight:500;margin-bottom:6px}
+.score-sub{font-size:13px;color:var(--text2)}
+.resumen{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;font-size:14px;line-height:1.8;color:var(--text2);white-space:pre-wrap}
+.concepto{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:8px;font-size:13px}
+.concepto.dom{background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.15)}
+.concepto.pri{background:rgba(255,208,96,0.06);border:1px solid rgba(255,208,96,0.2)}
+.c-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.c-dot.dom{background:var(--accent3)}
+.c-dot.pri{background:var(--yellow)}
+.c-badge{margin-left:auto;font-family:'Space Mono',monospace;font-size:9px;padding:2px 8px;border-radius:4px;flex-shrink:0;text-transform:uppercase}
+.c-badge.dom{background:rgba(0,255,157,0.15);color:var(--accent3)}
+.c-badge.pri{background:rgba(255,208,96,0.15);color:var(--yellow)}
+.cal-item{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.cal-date{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;min-width:200px}
+.cal-label{font-size:13px;color:var(--text2)}
+.flashcard{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.fc-q{padding:14px 16px;background:var(--surface2);font-size:13px;font-weight:500;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.fc-q-num{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);min-width:22px;margin-top:2px}
+.fc-a{padding:14px 16px;background:#131720ee;font-size:13px;color:var(--text2);line-height:1.6;display:flex;gap:10px}
+.fc-a-icon{color:var(--accent);min-width:22px}
+.footer{text-align:center;padding:40px 0 20px;font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);border-top:1px solid var(--border);margin-top:40px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="ns-logo">⚡ NeuroSync — Informe de Retención</div>
+    <div class="report-title">REPORTE DE SESIÓN</div>
+    <div class="report-topic">${rep.tema || 'Sesión de aprendizaje'}</div>
+    <div class="report-date">Generado el ${now.toLocaleDateString('es',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Métricas de desempeño</div>
+    <div class="score-box">
+      <div class="score-circle">${pct}%</div>
+      <div>
+        <div class="score-label">Deducción socrática exitosa</div>
+        <div class="score-sub">${rep.aciertos||0} aciertos directos · ${(rep.total_preguntas||0)-(rep.aciertos||0)} con guía · ${rep.total_preguntas||0} total</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Resumen de contenido</div>
+    <div class="resumen">${rep.resumen||'Sin resumen.'}</div>
+  </div>
+
+  ${domList.length||priList.length?`
+  <div class="section">
+    <div class="section-title">Mapa de calor — Curva del Olvido</div>
+    ${domList.map(c=>`<div class="concepto dom"><div class="c-dot dom"></div><span>${c}</span><span class="c-badge dom">Dominado</span></div>`).join('')}
+    ${priList.map(c=>`<div class="concepto pri"><div class="c-dot pri"></div><span>${c}</span><span class="c-badge pri">Prioridad alta</span></div>`).join('')}
+  </div>`:''}
+
+  <div class="section">
+    <div class="section-title">Calendario de repetición espaciada</div>
+    <div class="cal-item"><div class="cal-date" style="color:var(--accent)">${fmt(d1)}</div><div class="cal-label">Primera revisión — refuerzo inmediato (24h)</div></div>
+    <div class="cal-item"><div class="cal-date" style="color:var(--yellow)">${fmt(d7)}</div><div class="cal-label">Segunda revisión — consolidación media (7 días)</div></div>
+    <div class="cal-item"><div class="cal-date" style="color:var(--accent2)">${fmt(d30)}</div><div class="cal-label">Tercera revisión — memoria a largo plazo (1 mes)</div></div>
+  </div>
+
+  ${rep.flashcards&&rep.flashcards.length?`
+  <div class="section">
+    <div class="section-title">Flashcards de refuerzo</div>
+    ${rep.flashcards.map((f,i)=>`
+      <div class="flashcard">
+        <div class="fc-q"><div class="fc-q-num">Q${i+1}</div><div>${f.pregunta}</div></div>
+        <div class="fc-a"><div class="fc-a-icon">▸</div><div>${f.respuesta}</div></div>
+      </div>`).join('')}
+  </div>`:''}
+
+  <div class="footer">NeuroSync · Método Socrático + Curva de Ebbinghaus · ${now.getFullYear()}</div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `neurosync-${(rep.tema||'reporte').replace(/\s+/g,'-').toLowerCase()}-${now.toISOString().split('T')[0]}.html`;
+  a.click();
+}
+
+/* click fuera del modal */
+document.getElementById('reporteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeReporte();
+});
+</script>
+</body>
+</html>
